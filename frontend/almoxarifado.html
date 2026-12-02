@@ -972,13 +972,13 @@
         // Identificação do usuário
         let usuario = {};
         try {
-            usuario = JSON.parse(localStorage.getItem("hospital_user") || "{}");
+            usuario = JSON.parse(sessionStorage.getItem("sentinelaUsuario") || "{}");
         } catch (erro) {
             usuario = {};
         }
 
-        if (usuario.nome) {
-            document.getElementById("nomeUsuario").textContent = "📦 " + usuario.nome;
+        if (usuario.usuario) {
+            document.getElementById("nomeUsuario").textContent = "📦 " + usuario.usuario;
         }
 
         // Mensagens
