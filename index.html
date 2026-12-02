@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Sentinela - Login</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="container" style="max-width:460px">
+        <h2>🏥 Sentinela</h2>
+        <p class="muted">Acesso ao sistema hospitalar</p><input id="usuario" placeholder="Usuário"
+            autocomplete="username"><input id="senha" type="password" placeholder="Senha"
+            autocomplete="current-password">
+        <p id="mensagem" class="error"></p><button onclick="login()">Entrar</button>
+    </div>
+    <script>
+        async function login() {
+            const mensagem = document.getElementById('mensagem');
+            mensagem.textContent = '';
+            try {
+                const r = await fetch('/login', {
+                    method: 'POST', headers:
+                        { 'Content-Type': 'application/json' }, body: JSON.stringify
+                            ({ usuario: usuario.value, senha: senha.value })
+                }); const data = await r.json();
+                if (!r.ok) throw new Error(data.erro || 'Falha no login');
+
+                sessionStorage.setItem('sentinelaUsuario', JSON.stringify(data));
+                const destinos = {
+                    triagem: 'triagem.html',
+                    medico: 'medico.html',
+                    atendimento: 'atendimento.html',
+                    medicacoes: 'medicacoes.html',
+                    almoxarifado: 'almoxarifado.html'
+                };
+
+                location.href = destinos[data.tipo] || 'index.html'
+
+            } catch (e) { mensagem.textContent = e.message }
+        }
+
+        // Atalho para acessar a página de administração (Ctrl + Alt + A)
+        window.addEventListener('keydown', function (e) {
+            if (e.ctrlKey && e.altKey && (e.key === 'a' || e.key === "A")) {
+                e.preventDefault();
+                window.location.href = 'admin.html';
+            }
+        });
+    </script>
+</body>
+
+</html>
