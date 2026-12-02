@@ -577,6 +577,8 @@ app.delete("/triagens/:id", (req, res) => {
 });
 
 // START
-app.listen(3000, () => {
-  console.log("🏥 Hospital Pro rodando em http://localhost:3000");
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log(`🏥 Hospital Pro rodando na porta ${PORT}`);
 });
