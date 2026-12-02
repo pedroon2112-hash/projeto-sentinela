@@ -1,0 +1,529 @@
+{
+  "usuarios": [
+    {
+      "usuario": "triagem",
+      "senha": "123",
+      "tipo": "triagem"
+    },
+    {
+      "usuario": "medico",
+      "senha": "123",
+      "tipo": "medico"
+    },
+    {
+      "usuario": "atendimento",
+      "senha": "123",
+      "tipo": "atendimento"
+    },
+    {
+      "id": 1792673746600,
+      "usuario": "Mariana",
+      "senha": "234",
+      "tipo": "medico"
+    },
+    {
+      "usuario": "medicacoes",
+      "senha": "123",
+      "tipo": "medicacoes"
+    },
+    {
+      "id": 1793803838470,
+      "usuario": "Ubiradown",
+      "senha": "123",
+      "tipo": "medico"
+    },
+    {
+      "id": 1796211452589,
+      "usuario": "Almoxarifado",
+      "senha": "123",
+      "tipo": "almoxarifado"
+    }
+  ],
+  "pacientes": [
+    {
+      "id": 1793199158221,
+      "nome": "Mariana",
+      "cpf": "984853458345",
+      "tipo": "Convenio",
+      "status": "finalizado",
+      "createdAt": "2026-10-28T14:52:38.221Z"
+    },
+    {
+      "id": 1796211780956,
+      "nome": "Mariana",
+      "cpf": "529.982.247-25.",
+      "tipo": "Convenio",
+      "status": "finalizado",
+      "createdAt": "2026-12-02T11:43:00.956Z"
+    }
+  ],
+  "triagens": [
+    {
+      "id": 1776170673545,
+      "nome": "test",
+      "sintomas": "teste",
+      "temp": "test",
+      "risco": "verde",
+      "alergia": "teste",
+      "status": "atendido"
+    },
+    {
+      "id": 1776857490380,
+      "nome": "teste",
+      "sintomas": "",
+      "temp": "",
+      "risco": "vermelho",
+      "alergia": "",
+      "status": "atendido"
+    },
+    {
+      "id": 1776857571101,
+      "nome": "Emily",
+      "sintomas": "dor no olho",
+      "temp": "39",
+      "risco": "vermelho",
+      "alergia": "pipiro",
+      "status": "atendido"
+    },
+    {
+      "id": 1776871956701,
+      "nome": "ENZO",
+      "sintomas": "DOR NO OLHO GREGO",
+      "temp": "48",
+      "risco": "vermelho",
+      "alergia": "MULHER",
+      "status": "atendido"
+    },
+    {
+      "id": 1778595086172,
+      "nome": "testee444",
+      "sintomas": "teste",
+      "temp": "90",
+      "risco": "verde",
+      "alergia": "teste",
+      "status": "atendido"
+    },
+    {
+      "id": 1778595396331,
+      "nome": "teste",
+      "sintoma": "crise_ansiedade",
+      "temperatura": 39,
+      "alergia": "dorflex",
+      "risco": "vermelho",
+      "status": "atendido"
+    },
+    {
+      "id": 1778595502464,
+      "nome": "teste",
+      "sintoma": "dor_leve",
+      "temperatura": 37,
+      "alergia": "nao",
+      "risco": "amarelo",
+      "status": "removido_fila_medica"
+    },
+    {
+      "id": 1778674614881,
+      "nome": "teste",
+      "sintoma": "avc",
+      "temperatura": 38,
+      "alergia": "nao",
+      "observacao": "awrwarwara",
+      "risco": "amarelo",
+      "status": "removido_fila_medica",
+      "createdAt": "2026-05-13T12:16:54.881Z"
+    },
+    {
+      "id": 1778768250255,
+      "nome": "teste8",
+      "sintoma": "infarto",
+      "temperatura": 37,
+      "alergia": "nao ",
+      "observacao": "teste",
+      "risco": "vermelho",
+      "status": "atendido",
+      "createdAt": "2026-05-14T14:17:30.255Z"
+    },
+    {
+      "id": 1778843835856,
+      "nome": "adriana ",
+      "sintoma": "hemorragia",
+      "temperatura": 37,
+      "alergia": "dipirona",
+      "observacao": "",
+      "risco": "vermelho",
+      "status": "atendido",
+      "createdAt": "2026-05-15T11:17:15.856Z"
+    },
+    {
+      "id": 1780405589261,
+      "nome": "teste",
+      "sintoma": "dor_leve",
+      "temperatura": 39,
+      "alergia": "testger",
+      "observacao": "tewwetewst",
+      "risco": "vermelho",
+      "status": "atendido",
+      "createdAt": "2026-06-02T13:06:29.261Z"
+    },
+    {
+      "id": 1785857783540,
+      "nome": "vinizin",
+      "sintoma": "falta_ar_moderada",
+      "temperatura": 40,
+      "alergia": "mulheres",
+      "observacao": "é gay ",
+      "risco": "vermelho",
+      "status": "atendido",
+      "createdAt": "2026-08-04T15:36:23.540Z"
+    },
+    {
+      "id": 1787068410797,
+      "nome": "MAriana",
+      "sintoma": "infarto",
+      "temperatura": 145,
+      "alergia": "Bolo de chcolate",
+      "observacao": "tem uma melanina mais concentrada que o normal ",
+      "risco": "vermelho",
+      "status": "atendido",
+      "createdAt": "2026-08-18T15:53:30.797Z"
+    },
+    {
+      "id": 1792675023271,
+      "nome": "",
+      "pacienteId": null,
+      "sintoma": "coriza",
+      "temperatura": 36,
+      "alergia": "homens ",
+      "observacao": "é lesbica ",
+      "risco": "verde",
+      "status": "removido_fila_medica",
+      "createdAt": "2026-10-22T13:17:03.271Z"
+    },
+    {
+      "id": 1792675032077,
+      "nome": "",
+      "pacienteId": null,
+      "sintoma": "",
+      "temperatura": 0,
+      "alergia": "",
+      "observacao": "",
+      "risco": "verde",
+      "status": "removido_fila_medica",
+      "createdAt": "2026-10-22T13:17:12.077Z"
+    },
+    {
+      "id": 1793199220661,
+      "nome": "Mariana",
+      "pacienteId": 1793199158221,
+      "sintoma": "avc",
+      "temperatura": 98,
+      "alergia": "Homens",
+      "observacao": "É LESBICA E NAMORA COM A YASMIN ",
+      "risco": "vermelho",
+      "status": "atendido",
+      "createdAt": "2026-10-28T14:53:40.661Z"
+    },
+    {
+      "id": 1796211828202,
+      "nome": "Mariana",
+      "pacienteId": 1796211780956,
+      "sintoma": "resfriado",
+      "temperatura": 37,
+      "alergia": "Dipirona",
+      "observacao": "É casada ",
+      "risco": "verde",
+      "status": "atendido",
+      "createdAt": "2026-12-02T11:43:48.202Z"
+    }
+  ],
+  "consultas": [
+    {
+      "id": 1776857595380,
+      "paciente": "Emily",
+      "diagnostico": "",
+      "medicacao": "",
+      "obs": "",
+      "createdAt": "2026-04-22T11:33:15.380Z"
+    },
+    {
+      "id": 1776872012556,
+      "paciente": "ENZO",
+      "diagnostico": "JA ERA ",
+      "medicacao": "NUBOTOM",
+      "obs": "",
+      "createdAt": "2026-04-22T15:33:32.556Z",
+      "status": "finalizado"
+    },
+    {
+      "id": 1778768285274,
+      "paciente": "teste8",
+      "diagnostico": "trste",
+      "medicacao": "tetetet",
+      "obs": "etetetete",
+      "createdAt": "2026-05-14T14:18:05.274Z",
+      "status": "finalizado"
+    },
+    {
+      "id": 1778769363544,
+      "paciente": "teste8",
+      "diagnostico": "",
+      "medicacao": "",
+      "obs": "",
+      "createdAt": "2026-05-14T14:36:03.544Z"
+    },
+    {
+      "id": 1780917834569,
+      "paciente": "teste",
+      "diagnostico": "etgw",
+      "medicacao": "wetwert",
+      "obs": "wetewt",
+      "createdAt": "2026-06-08T11:23:54.569Z",
+      "status": "finalizado"
+    },
+    {
+      "id": 1781007795864,
+      "paciente": "adriana ",
+      "diagnostico": "teste",
+      "medicacao": "Soro fisiológico",
+      "obs": "teste",
+      "createdAt": "2026-06-09T12:23:15.864Z",
+      "status": "finalizado"
+    },
+    {
+      "id": 1781007993318,
+      "paciente": "testee444",
+      "diagnostico": "ewrwewer",
+      "medicacao": "Amoxicilina",
+      "obs": "gergefregreggerg",
+      "createdAt": "2026-06-09T12:26:33.318Z",
+      "status": "finalizado"
+    },
+    {
+      "id": 1781009371706,
+      "paciente": "Emily",
+      "diagnostico": "dfhdfhfhsf",
+      "medicacao": "Amoxicilina",
+      "obs": "dfhdfhdfhdfs",
+      "createdAt": "2026-06-09T12:49:31.706Z",
+      "status": "finalizado"
+    },
+    {
+      "id": 1781010710968,
+      "paciente": "test",
+      "diagnostico": "twetewtwetwete",
+      "medicacao": "Amoxicilina",
+      "obs": "wetwetewtewt",
+      "createdAt": "2026-06-09T13:11:50.968Z",
+      "status": "finalizado"
+    },
+    {
+      "id": 1781016210683,
+      "paciente": "Emily",
+      "diagnostico": "hghtshr",
+      "medicacao": "Omeprazol",
+      "obs": "rththr",
+      "createdAt": "2026-06-09T14:43:30.683Z",
+      "status": "finalizado"
+    },
+    {
+      "id": 1785857878109,
+      "paciente": "vinizin",
+      "diagnostico": "virose",
+      "medicacao": "Dipirona",
+      "obs": "é gay ",
+      "createdAt": "2026-08-04T15:37:58.109Z",
+      "status": "finalizado"
+    },
+    {
+      "id": 1785928547150,
+      "paciente": "vinizin",
+      "diagnostico": "virose",
+      "medicacao": "Dipirona",
+      "obs": "é gay ",
+      "createdAt": "2026-08-05T11:15:47.150Z",
+      "status": "finalizado"
+    },
+    {
+      "id": 1790767913595,
+      "triagemId": 1787068410797,
+      "pacienteId": null,
+      "paciente": "MAriana",
+      "diagnostico": "alergia  , não comer Bolo de chocolate",
+      "medicacao": "Dipirona",
+      "obs": "tem uma melanina mais concentrada que o normal",
+      "status": "finalizado",
+      "createdAt": "2026-09-30T11:31:53.595Z"
+    },
+    {
+      "id": 1792673862318,
+      "paciente": "test",
+      "diagnostico": "gay",
+      "medicacao": "Paracetamol",
+      "obs": "é petista ",
+      "createdAt": "2026-10-22T12:57:42.318Z",
+      "status": "finalizado"
+    },
+    {
+      "id": 1792675219456,
+      "paciente": "Emily",
+      "diagnostico": "não comer pipiro",
+      "medicacao": "Amoxicilina",
+      "obs": "sei lá ",
+      "createdAt": "2026-10-22T13:20:19.456Z",
+      "status": "finalizado"
+    },
+    {
+      "id": 1792677282239,
+      "triagemId": 1785857783540,
+      "pacienteId": null,
+      "paciente": "vinizin",
+      "diagnostico": "asdasd",
+      "medicacao": "Paracetamol",
+      "obs": "é gay",
+      "status": "finalizado",
+      "createdAt": "2026-10-22T13:54:42.239Z"
+    },
+    {
+      "id": 1792677291799,
+      "triagemId": 1778843835856,
+      "pacienteId": null,
+      "paciente": "adriana",
+      "diagnostico": "asdasd",
+      "medicacao": "Paracetamol",
+      "obs": "",
+      "status": "finalizado",
+      "createdAt": "2026-10-22T13:54:51.799Z"
+    },
+    {
+      "id": 1792677305616,
+      "triagemId": 1776857571101,
+      "pacienteId": null,
+      "paciente": "Emily",
+      "diagnostico": "asdasd",
+      "medicacao": "Dipirona",
+      "obs": "",
+      "status": "finalizado",
+      "createdAt": "2026-10-22T13:55:05.616Z"
+    },
+    {
+      "id": 1792677316344,
+      "triagemId": 1776871956701,
+      "pacienteId": null,
+      "paciente": "ENZO",
+      "diagnostico": "asdasd",
+      "medicacao": "Ibuprofeno",
+      "obs": "",
+      "status": "finalizado",
+      "createdAt": "2026-10-22T13:55:16.344Z"
+    },
+    {
+      "id": 1792677328176,
+      "triagemId": 1776170673545,
+      "pacienteId": null,
+      "paciente": "test",
+      "diagnostico": "asdasdasd",
+      "medicacao": "Paracetamol",
+      "obs": "",
+      "status": "finalizado",
+      "createdAt": "2026-10-22T13:55:28.176Z"
+    },
+    {
+      "id": 1792677342137,
+      "triagemId": 1778595086172,
+      "pacienteId": null,
+      "paciente": "testee444",
+      "diagnostico": "\\zx\\zx\\zx",
+      "medicacao": "Amoxicilina",
+      "obs": "",
+      "status": "finalizado",
+      "createdAt": "2026-10-22T13:55:42.137Z"
+    },
+    {
+      "id": 1792677358792,
+      "triagemId": 1776857490380,
+      "pacienteId": null,
+      "paciente": "teste",
+      "diagnostico": "asdasdas",
+      "medicacao": "Dipirona",
+      "obs": "asdasdasd",
+      "status": "finalizado",
+      "createdAt": "2026-10-22T13:55:58.792Z"
+    },
+    {
+      "id": 1792678486303,
+      "triagemId": 1778595396331,
+      "pacienteId": null,
+      "paciente": "teste",
+      "diagnostico": "21412423",
+      "medicacao": "Paracetamol",
+      "obs": "",
+      "status": "finalizado",
+      "createdAt": "2026-10-22T14:14:46.303Z"
+    },
+    {
+      "id": 1792678503688,
+      "triagemId": 1778768250255,
+      "pacienteId": null,
+      "paciente": "teste8",
+      "diagnostico": "234234",
+      "medicacao": "Ibuprofeno",
+      "obs": "teste",
+      "status": "finalizado",
+      "createdAt": "2026-10-22T14:15:03.688Z"
+    },
+    {
+      "id": 1792678522834,
+      "triagemId": 1780405589261,
+      "pacienteId": null,
+      "paciente": "teste",
+      "diagnostico": "23423423",
+      "medicacao": "Amoxicilina",
+      "obs": "tewwetewst",
+      "status": "finalizado",
+      "createdAt": "2026-10-22T14:15:22.834Z"
+    },
+    {
+      "id": 1793199258926,
+      "triagemId": 1793199220661,
+      "pacienteId": 1793199158221,
+      "paciente": "Mariana",
+      "diagnostico": "SURRA",
+      "medicacao": "Dipirona",
+      "obs": "É LESBICA E NAMORA COM A YASMIN",
+      "status": "finalizado",
+      "createdAt": "2026-10-28T14:54:18.926Z"
+    },
+    {
+      "id": 1796211869325,
+      "triagemId": 1796211828202,
+      "pacienteId": 1796211780956,
+      "paciente": "Mariana",
+      "diagnostico": "resfriado , repouso de 3 dias",
+      "medicacao": "Paracetamol",
+      "obs": "É casada",
+      "status": "finalizado",
+      "createdAt": "2026-12-02T11:44:29.325Z"
+    }
+  ],
+  "tv": {
+    "chamada": {
+      "id": 1793199170333,
+      "pacienteId": 1793199158221,
+      "paciente": "Mariana",
+      "localTipo": "GUICHÊ",
+      "localNumero": "01",
+      "createdAt": "2026-10-28T14:52:50.333Z"
+    },
+    "historico": []
+  },
+  "estoque": [
+    {
+      "id": 1796211667141,
+      "nome": "Paracetamol 10mg",
+      "quantidade": 20,
+      "unidade": "comprimidos",
+      "categoria": "Geral",
+      "createdAt": "2026-12-02T11:41:07.141Z"
+    }
+  ]
+}

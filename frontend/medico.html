@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Sentinela - Médico</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="topbar">
+            <h2>🩺 Painel Médico</h2>
+            <button onclick="window.open('tv.html','_blank')">📺 Abrir TV</button>
+        </div>
+
+        <div id="triagens"></div>
+
+        <hr>
+
+        <h3>Consulta</h3>
+
+        <input id="triagemId" type="hidden">
+
+        <input id="paciente" placeholder="Paciente" readonly>
+
+        <input id="diagnostico" placeholder="Diagnóstico">
+
+        <select id="medicacao">
+            <option value="">Selecione a medicação</option>
+        </select>
+
+        <textarea id="obs" placeholder="Observações"></textarea>
+
+        <p id="mensagem"></p>
+
+        <button onclick="salvar()">Salvar consulta</button>
+    </div>
+
+    <a href="index.html" class="btn-voltar">← Voltar para o Login</a>
+
+    <script>
+        let triagens = [];
+
+        function esc(s) {
+            return String(s ?? '').replace(/[&<>"']/g, c => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[c]));
+        }
+
+
+        async function excluirTriagem(id) {
+            if (!confirm("Remover este paciente da fila médica?")) {
+                return;
+            }
+
+            try {
+                const resposta = await fetch(`/triagens/${id}`, {
+                    method: "DELETE"
+                });
+
+                const dados = await resposta.json();
+
+                if (!resposta.ok) {
+                    throw new Error(dados.erro || "Erro ao remover paciente.");
+                }
+
+                if (Number(triagemId.value) === id) {
+                    triagemId.value = "";
+                    paciente.value = "";
+                    diagnostico.value = "";
+                    medicacao.value = "";
+                    obs.value = "";
+                }
+
+                await carregar();
+
+            } catch (erro) {
+                alert(erro.message);
+            }
+        }
+
+
+
+        async function carregar() {
+            const r = await fetch('/triagens');
+            triagens = await r.json();
+
+            const div = document.getElementById('triagens');
+
+            if (!triagens.length) {
+                div.innerHTML = '<p class="muted">Nenhum paciente aguardando atendimento médico.</p>';
+                return;
+            }
+
+            div.innerHTML = triagens.map((t, i) => `
+                <div class="card">
+                    <h3>${esc(t.nome)}</h3>
+
+                    <p>
+                        <b>Sintoma:</b>
+                        ${esc(t.sintoma || 'Não informado')}
+                    </p>
+
+                    <p>
+                        <b>Temperatura:</b>
+                        ${esc(t.temperatura || 'Não informada')}°C
+                    </p>
+
+                    <p>
+                        <span class="${esc(t.risco)}">
+                            ${esc(t.risco || 'sem classificação')}
+                        </span>
+                    </p>
+
+                    <p>
+                        <b>Alergia:</b>
+                        ${esc(t.alergia || 'Nenhuma')}
+                    </p>
+
+                    <p>
+                        <b>Observação:</b>
+                        ${esc(t.observacao || 'Nenhuma')}
+                    </p>
+
+                  <button onclick="selecionar(${i})">Atender</button>
+                  <button onclick="excluirTriagem(${t.id})">Excluir</button>
+                </div>
+            `).join('');
+        }
+
+        function selecionar(i) {
+            const t = triagens[i];
+
+            triagemId.value = t.id;
+            paciente.value = t.nome;
+            obs.value = t.observacao || '';
+
+            if (
+                t.alergia &&
+                t.alergia.toLowerCase() !== 'nenhuma' &&
+                t.alergia.toLowerCase() !== 'nao'
+            ) {
+                alert('⚠️ Alergia informada: ' + t.alergia);
+            }
+        }
+
+        async function carregarMedicacoes() {
+            const r = await fetch('/lista-medicacoes');
+            const data = await r.json();
+
+            medicacao.innerHTML =
+                '<option value="">Selecione a medicação</option>' +
+                data.map(m => `<option>${esc(m)}</option>`).join('');
+        }
+
+        async function salvar() {
+            const msg = document.getElementById('mensagem');
+
+            try {
+                const r = await fetch('/consulta', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        triagemId: Number(triagemId.value),
+                        paciente: paciente.value,
+                        diagnostico: diagnostico.value,
+                        medicacao: medicacao.value,
+                        obs: obs.value
+                    })
+                });
+
+                const data = await r.json();
+
+                if (!r.ok) {
+                    throw new Error(data.erro || 'Erro ao salvar');
+                }
+
+                msg.className = 'success';
+                msg.textContent = 'Consulta salva e enviada para medicações.';
+
+                triagemId.value = '';
+                paciente.value = '';
+                diagnostico.value = '';
+                medicacao.value = '';
+                obs.value = '';
+
+                await carregar();
+
+            } catch (e) {
+                msg.className = 'error';
+                msg.textContent = e.message;
+            }
+        }
+
+        carregar();
+        carregarMedicacoes();
+
+        setInterval(carregar, 15000);
+    </script>
+</body>
+
+</html>
