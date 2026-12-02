@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Sentinela - Triagem</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .pacientes-fila {
+            margin-bottom: 24px;
+            background: #f5f9fb;
+            border: 1px solid #d8e2e8;
+            border-radius: 10px;
+            padding: 16px
+        }
+
+        .pacientes-fila h3 {
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        .pacientes-fila h3 span {
+            font-size: 12px;
+            font-weight: normal;
+            color: #64748b
+        }
+
+        .fila-intem {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: #fff;
+            border: 1px solid #d8e2e8;
+            border-radius: 8px;
+            padding: 11px;
+            margin: 8px 0
+        }
+
+        .fila-info {
+            flex: 1
+        }
+
+        .fila-info small {
+            display: block;
+            color: #64748b;
+            margin-top: 3px
+        }
+
+        .btn-tv {
+            background: #218838
+        }
+
+        .triagem-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 16px; align-items: start }
+        .chamar-lateral { background: #f5f9fb; border: 1px solid #d8e2e8; border-radius: 10px; padding: 16px }
+        .chamar-lateral h3 { margin-top: 0 }
+        .chamar-lateral button { margin-top: 8px }
+        @media(max-width: 750px) { .triagem-layout { grid-template-columns: 1fr } }
+        .selecionado {
+            border-color: #176b87;
+            background: #edf8fb
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="topbar">
+            <h2>🏥 Triagem Hospitalar</h2><button onclick="window.open('tv.html','_blank')">📺 Abrir TV</button>
+        </div>
+        <div class="triagem-layout">
+        <div class="triagem-principal">
+        <div class="pacientes-fila">
+            <h3>Pacientes aguardando <span>Selecione o paciente antes de salvar a triagem</span></h3>
+            <div id="fila-pacientes">
+                <p class="muted">Carregando...</p>
+            </div><button onclick="carregarPacientes()">🔁 Atualizar</button>
+        </div>
+        <input id="pacienteId" type="hidden"><input id="nome" placeholder="Paciente" readonly><select id="sintoma">
+            <option value="">Selecione o sintoma</option>
+            <option value="dor_leve">Dor leve</option>
+            <option value="resfriado">Resfriado</option>
+            <option value="coriza">Coriza</option>
+            <option value="tosse">Tosse</option>
+            <option value="febre">Febre</option>
+            <option value="vomito">Vômito</option>
+            <option value="diarreia">Diarreia</option>
+            <option value="falta_ar_moderada">Falta de ar moderada</option>
+            <option value="falta_ar_grave">Falta de ar grave</option>
+            <option value="infarto">Suspeita de infarto</option>
+            <option value="avc">Suspeita de AVC</option>
+            <option value="convulsao">Convulsão</option>
+            <option value="hemorragia">Hemorragia</option>
+        </select><input id="temp" type="number" min="30" max="45" step="0.1" placeholder="Temperatura (°C)"><input
+            id="alergia" placeholder="Alergias"><textarea id="observacao" placeholder="Observações"></textarea>
+        <div id="resultado"></div><button onclick="salvar()">Salvar triagem</button>
+        </div>
+        <aside class="chamar-lateral">
+            <h3>📺 Chamar TV</h3>
+            <p id="paciente-chamada">Selecione um paciente na lista.</p>
+            <button class="btn-tv" onclick="chamarSelecionado()">📺 Chamar paciente</button>
+        </aside>
+        </div>
+    </div>
+    <a href="index.html" class="btn-voltar">← Voltar para o Login</a>
+    <script>
+        let pacientes = []; function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) }
+        async function carregarPacientes() { try { const r = await fetch('/pacientes'); pacientes = await r.json(); const fila = pacientes.filter(p => p.status === 'triagem'); const div = document.getElementById('fila-pacientes'); if (!fila.length) { div.innerHTML = '<p class="muted">Nenhum paciente aguardando.</p>'; return } div.innerHTML = fila.map(p => `<div class="fila-intem" id="p-${p.id}"><div class="fila-info"><strong>${esc(p.nome)}</strong><small>CPF: ${esc(p.cpf || '-')} | ${esc(p.tipo || '-')}</small></div><button onclick="selecionar(${p.id})">Selecionar</button><button onclick="excluirPaciente(${p.id})">Excluir</button></div>`).join('') } catch (e) { document.getElementById('fila-pacientes').innerHTML = '<p class="error">Erro ao carregar pacientes.</p>' } }
+        function selecionar(id) { const p = pacientes.find(x => x.id === id); if (!p) return; pacienteId.value = p.id; nome.value = p.nome; document.querySelectorAll('.fila-intem').forEach(el => el.classList.remove('selecionado')); document.getElementById('p-' + id)?.classList.add('selecionado'); document.getElementById('paciente-chamada').textContent = p.nome }
+        async function chamarNaTv(id) { const p = pacientes.find(x => x.id === id); if (!p) return; try { const r = await fetch('/tv/chamar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pacienteId: p.id, localTipo: 'GUICHÊ', localNumero: '01' }) }); if (!r.ok) throw new Error('Não foi possível chamar o paciente.'); alert(`${p.nome} foi chamado na TV.`) } catch(e) { alert(e.message) } }
+        function chamarSelecionado() { const id = Number(document.getElementById('pacienteId').value); if (!id) return alert('Selecione um paciente.'); chamarNaTv(id) }
+        async function excluirPaciente(id) { const p = pacientes.find(x => x.id === id); if (!p || !confirm(`Excluir ${p.nome} e todos os registros relacionados?`)) return; try { const r = await fetch('/pacientes/' + id, { method: 'DELETE' }); if (!r.ok) throw new Error('Erro ao excluir paciente.'); if (Number(pacienteId.value) === id) { pacienteId.value = ''; nome.value = ''; document.getElementById('paciente-chamada').textContent = 'Selecione um paciente na lista.' } await carregarPacientes() } catch(e) { alert(e.message) } }
+        function classificarRisco(s, t) { if (t >= 39 || ['infarto', 'avc', 'convulsao', 'hemorragia', 'falta_ar_grave'].includes(s)) return 'vermelho'; if (t >= 38 || ['febre', 'vomito', 'diarreia', 'falta_ar_moderada'].includes(s)) return 'amarelo'; return 'verde' }
+        async function salvar() { const temperatura = Number(temp.value), risco = classificarRisco(sintoma.value, temperatura), resultado = document.getElementById('resultado'); try { const r = await fetch('/triagem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pacienteId: Number(pacienteId.value), nome: nome.value, sintoma: sintoma.value, temperatura, alergia: alergia.value, observacao: observacao.value, risco }) }); const data = await r.json(); if (!r.ok) throw new Error(data.erro || 'Erro ao salvar'); resultado.className = risco; resultado.textContent = 'Classificação: ' + risco.toUpperCase(); pacienteId.value = ''; nome.value = ''; sintoma.value = ''; temp.value = ''; alergia.value = ''; observacao.value = ''; await carregarPacientes() } catch (e) { resultado.className = 'error'; resultado.textContent = e.message } }
+        carregarPacientes(); setInterval(carregarPacientes, 10000);
+    </script>
+</body>
+
+</html>
