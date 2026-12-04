@@ -1276,7 +1276,6 @@
                 showToast("Digite o nome do medicamento.", "warning");
                 return;
             }
-
             if (!Number.isInteger(quantidade) || quantidade <= 0) {
                 showToast("Quantidade inválida.", "warning");
                 return;
@@ -1286,37 +1285,17 @@
                 const data = await requisicao("/entrada", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ nome, quantidade, unidade, categoria })
+                    body: JSON.stringify({
+                        nome, quantidade, unidade, categoria,
+                        responsavel: usuario.usuario || "Almoxarifado"
+                    })
                 });
-
-                if (data.error) {
-                    throw new Error(data.error);
-                }
-
-                const medicamento = data.medicamento || {
-                    nome,
-                    unidade
-                };
 
                 showToast(data.message || "Entrada registrada com sucesso.", "success");
                 document.getElementById("emNome").value = "";
                 document.getElementById("emQtd").value = "10";
-
-                historicoEntradas.unshift({
-                    tipo: "Entrada",
-                    nome: medicamento.nome || nome,
-                    qtd: quantidade,
-                    unidade: medicamento.unidade || unidade,
-                    hora: new Date().toLocaleTimeString("pt-BR", {
-                        hour: "2-digit",
-                        minute: "2-digit"
-                    }),
-                    responsavel: usuario.nome || "Almoxarifado",
-                    observacao: ""
-                });
-
-                renderizarHistorico();
                 await carregarEstoque();
+                await carregarHistoricoEntradas();
             } catch (erro) {
                 showToast("Erro ao registrar entrada: " + erro.message, "error");
             }
@@ -1351,7 +1330,6 @@
                 showToast("Selecione um medicamento.", "warning");
                 return;
             }
-
             if (!Number.isInteger(quantidade) || quantidade <= 0) {
                 showToast("Quantidade inválida.", "warning");
                 return;
@@ -1361,37 +1339,17 @@
                 const data = await requisicao(`/estoque/${encodeURIComponent(id)}`, {
                     method: "PATCH",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ quantidade })
+                    body: JSON.stringify({
+                        quantidade, observacao,
+                        responsavel: usuario.usuario || "Almoxarifado"
+                    })
                 });
 
-                const medicamento = data.medicamento || estoqueGlobal.find(m =>
-                    String(m.id) === String(id)
-                ) || {};
-
-                showToast(
-                    data.message ||
-                    `+${quantidade} ${medicamento.unidade || "unidades"} adicionadas ao estoque.`,
-                    "success"
-                );
-
+                showToast(data.message || "Estoque reposto com sucesso.", "success");
                 document.getElementById("reporQtd").value = "10";
                 document.getElementById("reporObs").value = "";
-
-                historicoEntradas.unshift({
-                    tipo: "Reposição",
-                    nome: medicamento.nome || "Medicamento",
-                    qtd: quantidade,
-                    unidade: medicamento.unidade || "",
-                    hora: new Date().toLocaleTimeString("pt-BR", {
-                        hour: "2-digit",
-                        minute: "2-digit"
-                    }),
-                    responsavel: usuario.nome || "Almoxarifado",
-                    observacao
-                });
-
-                renderizarHistorico();
                 await carregarEstoque();
+                await carregarHistoricoEntradas();
             } catch (erro) {
                 showToast("Erro ao repor estoque: " + erro.message, "error");
             }
@@ -1445,39 +1403,22 @@
                     {
                         method: "PATCH",
                         headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ quantidade })
+                        body: JSON.stringify({
+                            quantidade, observacao,
+                            responsavel: usuario.usuario || "Almoxarifado"
+                        })
                     }
                 );
 
-                const medicamento = data.medicamento || estoqueGlobal.find(m =>
-                    String(m.id) === String(editandoId)
-                ) || {};
-
-                const acao = quantidade > 0 ? `+${quantidade}` : `${quantidade}`;
+                const acao = quantidade > 0 ? "adicionadas" : "retiradas";
                 showToast(
-                    data.message ||
-                    `${acao} ${medicamento.unidade || "unidades"}. Estoque atualizado.`,
+                    data.message || `${Math.abs(quantidade)} unidades ${acao} do estoque.`,
                     "success"
                 );
 
-                if (observacao) {
-                    historicoEntradas.unshift({
-                        tipo: quantidade > 0 ? "Reposição" : "Retirada",
-                        nome: medicamento.nome || "Medicamento",
-                        qtd: quantidade,
-                        unidade: medicamento.unidade || "",
-                        hora: new Date().toLocaleTimeString("pt-BR", {
-                            hour: "2-digit",
-                            minute: "2-digit"
-                        }),
-                        responsavel: usuario.nome || "Almoxarifado",
-                        observacao
-                    });
-                    renderizarHistorico();
-                }
-
                 fecharModal();
                 await carregarEstoque();
+                await carregarHistoricoEntradas();
             } catch (erro) {
                 showToast("Erro ao atualizar estoque: " + erro.message, "error");
             }
@@ -1506,9 +1447,15 @@
             }
         }
 
-        // Histórico de entradas e movimentações
-        function carregarHistoricoEntradas() {
-            renderizarHistorico();
+        // Histórico permanente de entradas e movimentações
+        async function carregarHistoricoEntradas() {
+            try {
+                const data = await requisicao("/movimentacoes");
+                historicoEntradas = Array.isArray(data) ? data : [];
+                renderizarHistorico();
+            } catch (erro) {
+                showToast("Erro ao carregar histórico: " + erro.message, "error");
+            }
         }
 
         function renderizarHistorico() {
@@ -1518,18 +1465,21 @@
                 div.innerHTML = `
                     <div class="empty-state">
                         <div class="empty-icon">📝</div>
-                        <p class="empty-text">Nenhuma entrada registrada ainda.</p>
+                        <p class="empty-text">Nenhuma movimentação registrada ainda.</p>
                     </div>`;
                 return;
             }
 
             div.innerHTML = `
                 <div class="history-list">
-                    ${historicoEntradas.slice(0, 10).map(item => {
+                    ${historicoEntradas.slice(0, 20).map(item => {
+                        const retirada = item.tipo === "Retirada" || item.tipo === "Saída por medicação";
                         const reposicao = item.tipo === "Reposição";
-                        const retirada = item.tipo === "Retirada";
                         const quantidadeClass = retirada ? "hist-qty-neg" : "hist-qty-pos";
-                        const sinal = retirada ? "" : "+";
+                        const sinal = retirada ? "-" : "+";
+                        const hora = item.createdAt
+                            ? new Date(item.createdAt).toLocaleString("pt-BR")
+                            : (item.hora || "");
                         const observacao = item.observacao
                             ? ` • ${escaparHTML(item.observacao)}`
                             : "";
@@ -1542,13 +1492,13 @@
                                 <div class="hist-info">
                                     <div class="hist-med">${escaparHTML(item.nome)}</div>
                                     <div class="hist-sub">
-                                        ${escaparHTML(item.hora)} •
-                                        ${escaparHTML(item.responsavel)} •
+                                        ${escaparHTML(hora)} •
+                                        ${escaparHTML(item.responsavel || "Sistema")} •
                                         ${escaparHTML(item.tipo)}${observacao}
                                     </div>
                                 </div>
                                 <div class="${quantidadeClass}">
-                                    ${sinal}${escaparHTML(item.qtd)} ${escaparHTML(item.unidade)}
+                                    ${sinal}${escaparHTML(item.qtd ?? item.quantidade)} ${escaparHTML(item.unidade)}
                                 </div>
                             </div>`;
                     }).join("")}
@@ -1571,7 +1521,11 @@
 
         // Carregar estoque ao iniciar e atualizar periodicamente
         carregarEstoque();
-        setInterval(carregarEstoque, 30000);
+        carregarHistoricoEntradas();
+        setInterval(() => {
+            carregarEstoque();
+            carregarHistoricoEntradas();
+        }, 30000);
     </script>
 </body>
 
