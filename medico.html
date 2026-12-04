@@ -27,9 +27,13 @@
 
         <input id="diagnostico" placeholder="Diagnóstico">
 
+        <label for="medicacao">Medicamento disponível no Almoxarifado</label>
         <select id="medicacao">
-            <option value="">Selecione a medicação</option>
+            <option value="">Carregando estoque...</option>
         </select>
+
+        <label for="quantidadeMedicacao">Quantidade a administrar (unidades)</label>
+        <input id="quantidadeMedicacao" type="number" min="1" step="1" value="1">
 
         <textarea id="obs" placeholder="Observações"></textarea>
 
@@ -152,53 +156,58 @@
 
         async function carregarMedicacoes() {
             const r = await fetch('/lista-medicacoes');
-            const data = await r.json();
+            if (!r.ok) throw new Error('Não foi possível carregar o estoque do Almoxarifado.');
 
+            const data = await r.json();
             medicacao.innerHTML =
-                '<option value="">Selecione a medicação</option>' +
-                data.map(m => `<option>${esc(m)}</option>`).join('');
+                '<option value="">Selecione o medicamento</option>' +
+                data.map(m => {
+                    const estoque = Number(m.quantidade) || 0;
+                    return `<option value="${m.id}">${esc(m.nome)} — ${estoque} ${esc(m.unidade || 'unidades')}</option>`;
+                }).join('');
+
+            if (!data.length) {
+                medicacao.innerHTML = '<option value="">Nenhum medicamento cadastrado no Almoxarifado</option>';
+            }
         }
+
+
 
         async function salvar() {
             const msg = document.getElementById('mensagem');
-
             try {
                 const r = await fetch('/consulta', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         triagemId: Number(triagemId.value),
                         paciente: paciente.value,
                         diagnostico: diagnostico.value,
-                        medicacao: medicacao.value,
+                        medicamentoId: Number(medicacao.value),
+                        quantidade: Number(quantidadeMedicacao.value),
                         obs: obs.value
                     })
                 });
 
                 const data = await r.json();
-
-                if (!r.ok) {
-                    throw new Error(data.erro || 'Erro ao salvar');
-                }
+                if (!r.ok) throw new Error(data.erro || 'Erro ao salvar');
 
                 msg.className = 'success';
                 msg.textContent = 'Consulta salva e enviada para medicações.';
-
                 triagemId.value = '';
                 paciente.value = '';
                 diagnostico.value = '';
                 medicacao.value = '';
+                quantidadeMedicacao.value = '1';
                 obs.value = '';
-
                 await carregar();
-
             } catch (e) {
                 msg.className = 'error';
                 msg.textContent = e.message;
             }
         }
+
+
 
         carregar();
         carregarMedicacoes();
