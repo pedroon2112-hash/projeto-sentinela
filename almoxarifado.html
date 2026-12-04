@@ -1473,7 +1473,7 @@
             div.innerHTML = `
                 <div class="history-list">
                     ${historicoEntradas.slice(0, 20).map(item => {
-                        const retirada = item.tipo === "Retirada" || item.tipo === "Saída por medicação";
+                        const retirada = item.tipo === "Retirada" || item.tipo === "Saída por medicação" || item.tipo === "Exclusão de item";
                         const reposicao = item.tipo === "Reposição";
                         const quantidadeClass = retirada ? "hist-qty-neg" : "hist-qty-pos";
                         const sinal = retirada ? "-" : "+";
