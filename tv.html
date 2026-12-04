@@ -127,6 +127,19 @@
                 font-size: 9vw
             }
         }
+    
+        /* Identidade visual Sentinela — painel de chamadas */
+        body{background:linear-gradient(135deg,#eaf4f7,#f7fbfc);color:#203642;font-family:Inter,"Segoe UI",Arial,sans-serif}
+        .box{border:3px solid #176b87;background:linear-gradient(145deg,#fff,#f5fafc);border-radius:24px;box-shadow:0 12px 32px rgba(23,82,105,.12)}
+        .title{color:#176b87;letter-spacing:.04em}
+        .number{color:#c44747;text-shadow:0 3px 0 rgba(196,71,71,.08)}
+        .name{color:#123f52}
+        .history li{border-bottom:1px solid #d8e6ec;color:#526d7a}
+        .logo{background:#fff}
+        .flash{animation:flash .45s 4}
+        .btn-voltar{position:fixed;left:18px;bottom:14px;margin:0;background:#e4f1f5;color:#176b87;border:1px solid #c9e0e8;padding:9px 14px;border-radius:10px;text-decoration:none;font-weight:700}
+        @media(max-width:700px){body{height:auto;min-height:100vh;padding:12px}.tv-container{height:auto;min-height:calc(100vh - 24px);grid-template-columns:1fr}.left,.right{gap:12px}.box{padding:20px;min-height:180px}.local{min-height:150px}.patient{min-height:260px}.number{font-size:18vw}.name{font-size:9vw}.title{font-size:5vw}.history ul{font-size:3.5vw}.logo img{max-height:12vh}.btn-voltar{position:static;margin:10px 0}}
+
     </style>
 </head>
 
