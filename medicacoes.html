@@ -34,11 +34,7 @@
         async function carregar() {
             try {
                 const r = await fetch('/medicacoes');
-
-                if (!r.ok) {
-                    throw new Error('Erro ao carregar medicações.');
-                }
-
+                if (!r.ok) throw new Error('Erro ao carregar medicações.');
                 const data = await r.json();
                 const div = document.getElementById('listaMedicacoes');
 
@@ -47,36 +43,39 @@
                     return;
                 }
 
-                div.innerHTML = data.slice().reverse().map(c => `
+                div.innerHTML = data.slice().reverse().map(c => {
+                    const vinculada = Boolean(c.medicamentoVinculado);
+                    const disponivel = vinculada && Boolean(c.estoqueDisponivel);
+                    let situacao = '';
+
+                    if (!vinculada) {
+                        situacao = '<p class="error"><b>Medicamento sem vínculo com o Almoxarifado.</b> É necessária uma nova prescrição.</p>';
+                    } else if (!disponivel) {
+                        situacao = `<p class="error"><b>Estoque insuficiente.</b> Disponível: ${esc(c.estoqueQuantidade)} ${esc(c.estoqueUnidade)}.</p>`;
+                    } else {
+                        situacao = `<p class="success"><b>Estoque disponível:</b> ${esc(c.estoqueQuantidade)} ${esc(c.estoqueUnidade)}.</p>`;
+                    }
+
+                    return `
                     <div class="card">
                         <h3>${esc(c.paciente || 'Paciente')}</h3>
-
-                        <p>
-                            <b>Medicação:</b>
-                            ${esc(c.medicacao)}
-                        </p>
-
-                        <p>
-                            <b>Diagnóstico:</b>
-                            ${esc(c.diagnostico || '-')}
-                        </p>
-
-                        <p>
-                            <b>Observações:</b>
-                            ${esc(c.obs || 'Nenhuma')}
-                        </p>
-
-                        <button onclick="finalizarMedicacao(${c.id})">
-                            Finalizar medicação
+                        <p><b>Medicação:</b> ${esc(c.medicacao)}</p>
+                        <p><b>Quantidade prescrita:</b> ${esc(c.quantidade)} ${esc(c.unidade || 'unidades')}</p>
+                        <p><b>Diagnóstico:</b> ${esc(c.diagnostico || '-')}</p>
+                        <p><b>Observações:</b> ${esc(c.obs || 'Nenhuma')}</p>
+                        ${situacao}
+                        <button onclick="finalizarMedicacao(${c.id})" ${disponivel ? '' : 'disabled'}>
+                            Confirmar administração e dar baixa no estoque
                         </button>
-                    </div>
-                `).join('');
-
+                    </div>`;
+                }).join('');
             } catch (e) {
                 document.getElementById('listaMedicacoes').innerHTML =
-                    '<p class="error">Erro ao carregar prescrições.</p>';
+                    '<p class="error">Erro ao carregar prescrições: ' + esc(e.message) + '</p>';
             }
         }
+
+
 
         async function finalizarMedicacao(id) {
             if (!confirm('Confirmar que a medicação foi aplicada?')) {
@@ -85,7 +84,11 @@
 
             try {
                 const r = await fetch(`/medicacoes/${id}/finalizar`, {
-                    method: 'PATCH'
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        responsavel: JSON.parse(sessionStorage.getItem('sentinelaUsuario') || '{}').usuario || 'Setor de Medicações'
+                    })
                 });
 
                 const data = await r.json();
