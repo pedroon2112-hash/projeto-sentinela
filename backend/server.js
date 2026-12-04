@@ -132,21 +132,42 @@ app.patch("/estoque/:id", (req, res) => {
 // Excluir produto do estoque
 app.delete("/estoque/:id", (req, res) => {
     const db = readDB();
-
     const id = Number(req.params.id);
-
     const indice = db.estoque.findIndex(item => item.id === id);
 
     if (indice === -1) {
-        return res.status(404).json({
-            error: "Produto não encontrado."
-        });
+        return res.status(404).json({ error: "Produto não encontrado." });
     }
 
     const medicamento = db.estoque[indice];
+    const possuiPrescricaoPendente = db.consultas.some(consulta =>
+        consulta.status !== "finalizado" &&
+        (
+            Number(consulta.medicamentoId) === id ||
+            (
+                !consulta.medicamentoId &&
+                String(consulta.medicacao || "").trim().toLowerCase() ===
+                String(medicamento.nome || "").trim().toLowerCase()
+            )
+        )
+    );
+
+    if (possuiPrescricaoPendente) {
+        return res.status(409).json({
+            error: "Não é possível excluir este medicamento: existe uma prescrição pendente vinculada a ele."
+        });
+    }
+
+    registrarMovimentacao(db, {
+        tipo: "Exclusão de item",
+        nome: medicamento.nome,
+        quantidade: Number(medicamento.quantidade) || 0,
+        unidade: medicamento.unidade,
+        responsavel: req.body?.responsavel || "Almoxarifado",
+        observacao: "Item removido do cadastro do estoque."
+    });
 
     db.estoque.splice(indice, 1);
-
     writeDB(db);
 
     res.json({
