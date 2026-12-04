@@ -17,24 +17,38 @@ const DB_FILE = path.join(__dirname, "db.json");
 function readDB() {
     if (!fs.existsSync(DB_FILE)) {
         return {
-            usuarios: [],
-            pacientes: [],
-            triagens: [],
-            consultas: [],
-            estoque: []
+            usuarios: [], pacientes: [], triagens: [],
+            consultas: [], estoque: [], movimentacoes: []
         };
     }
-
     const db = JSON.parse(fs.readFileSync(DB_FILE));
-
-    if (!db.estoque) {
-        db.estoque = [];
-    }
-
+    db.usuarios ||= [];
+    db.pacientes ||= [];
+    db.triagens ||= [];
+    db.consultas ||= [];
+    db.estoque ||= [];
+    db.movimentacoes ||= [];
     return db;
 }
+
 function writeDB(data) {
-  fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
+    fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
+}
+
+function registrarMovimentacao(db, dados) {
+    db.movimentacoes ||= [];
+    const movimentacao = {
+        id: Date.now() + db.movimentacoes.length,
+        tipo: dados.tipo,
+        nome: dados.nome,
+        qtd: Math.abs(Number(dados.quantidade) || 0),
+        unidade: dados.unidade || "unidades",
+        responsavel: dados.responsavel || "Sistema",
+        observacao: dados.observacao || "",
+        createdAt: new Date().toISOString()
+    };
+    db.movimentacoes.unshift(movimentacao);
+    return movimentacao;
 }
 
 // ==============================
@@ -44,86 +58,76 @@ function writeDB(data) {
 // Listar estoque
 app.get("/estoque", (req, res) => {
     const db = readDB();
-
     res.json(db.estoque);
 });
 
+// Histórico permanente de movimentações
+app.get("/movimentacoes", (req, res) => {
+    const db = readDB();
+    res.json(db.movimentacoes || []);
+});
 
 // Cadastrar entrada de medicamento/produto
 app.post("/entrada", (req, res) => {
     const db = readDB();
-
     const { nome, quantidade, unidade, categoria } = req.body;
+    const qtd = Number(quantidade);
 
-    if (
-        !nome ||
-        !unidade ||
-        !categoria ||
-        !Number.isInteger(Number(quantidade)) ||
-        Number(quantidade) <= 0
-    ) {
-        return res.status(400).json({
-            error: "Preencha todos os campos corretamente."
-        });
+    if (!String(nome || "").trim() || !unidade || !categoria ||
+        !Number.isInteger(qtd) || qtd <= 0) {
+        return res.status(400).json({ error: "Preencha todos os campos corretamente." });
     }
 
     const medicamento = {
         id: Date.now(),
-        nome,
-        quantidade: Number(quantidade),
+        nome: String(nome).trim(),
+        quantidade: qtd,
         unidade,
         categoria,
         createdAt: new Date().toISOString()
     };
 
     db.estoque.push(medicamento);
-
+    registrarMovimentacao(db, {
+        tipo: "Entrada", nome: medicamento.nome, quantidade: qtd,
+        unidade, responsavel: req.body.responsavel, observacao: req.body.observacao
+    });
     writeDB(db);
 
-    res.status(201).json({
-        message: "Produto cadastrado com sucesso!",
-        medicamento
-    });
+    res.status(201).json({ message: "Produto cadastrado com sucesso!", medicamento });
 });
 
 
 // Atualizar quantidade do estoque
 app.patch("/estoque/:id", (req, res) => {
     const db = readDB();
-
     const id = Number(req.params.id);
     const quantidade = Number(req.body.quantidade);
-
     const medicamento = db.estoque.find(item => item.id === id);
 
     if (!medicamento) {
-        return res.status(404).json({
-            error: "Produto não encontrado."
-        });
+        return res.status(404).json({ error: "Produto não encontrado." });
     }
-
     if (!Number.isInteger(quantidade) || quantidade === 0) {
-        return res.status(400).json({
-            error: "Quantidade inválida."
-        });
+        return res.status(400).json({ error: "Quantidade inválida." });
     }
-
     if (medicamento.quantidade + quantidade < 0) {
-        return res.status(400).json({
-            error: "Estoque insuficiente."
-        });
+        return res.status(400).json({ error: "Estoque insuficiente." });
     }
 
     medicamento.quantidade += quantidade;
-
+    registrarMovimentacao(db, {
+        tipo: quantidade > 0 ? "Reposição" : "Retirada",
+        nome: medicamento.nome,
+        quantidade: Math.abs(quantidade),
+        unidade: medicamento.unidade,
+        responsavel: req.body.responsavel,
+        observacao: req.body.observacao
+    });
     writeDB(db);
 
-    res.json({
-        message: "Estoque atualizado com sucesso!",
-        medicamento
-    });
+    res.json({ message: "Estoque atualizado com sucesso!", medicamento });
 });
-
 
 // Excluir produto do estoque
 app.delete("/estoque/:id", (req, res) => {
@@ -242,52 +246,37 @@ app.get("/triagens", (_req, res) => {
   res.json(triagens);
 });
 
-// IMPLEMENTADO: rota com lista fixa de medicações
+// LISTAR MEDICAMENTOS CADASTRADOS NO ALMOXARIFADO
 app.get("/lista-medicacoes", (req, res) => {
-  res.json([
-    "Dipirona",
-    "Paracetamol",
-    "Ibuprofeno",
-    "Amoxicilina",
-    "Azitromicina",
-    "Loratadina",
-    "Omeprazol",
-    "Buscopan",
-    "Dramin",
-    "Soro fisiológico"
-  ]);
+  const db = readDB();
+  res.json(db.estoque.map(item => ({
+    id: item.id,
+    nome: item.nome,
+    quantidade: Number(item.quantidade) || 0,
+    unidade: item.unidade || "unidades",
+    categoria: item.categoria || ""
+  })));
 });
 
-// CONSULTA
+// PRESCRIÇÃO MÉDICA VINCULADA AO ESTOQUE
 app.post("/consulta", (req, res) => {
   const db = readDB();
   const triagemId = Number(req.body.triagemId) || null;
+  const triagem = triagemId ? db.triagens.find(t => t.id === triagemId) : null;
+  const paciente = String(req.body.paciente || triagem?.nome || "").trim();
+  const diagnostico = String(req.body.diagnostico || "").trim();
+  const medicamentoId = Number(req.body.medicamentoId);
+  const quantidade = Number(req.body.quantidade);
+  const medicamento = db.estoque.find(item => item.id === medicamentoId);
+  const obs = String(req.body.obs || "").trim();
 
-  const triagem = triagemId
-    ? db.triagens.find(t => t.id === triagemId)
-    : null;
-
-  const paciente = text(req.body.paciente) || triagem?.nome || "";
-  const diagnostico = text(req.body.diagnostico);
-  const medicacao = text(req.body.medicacao);
-  const obs = text(req.body.obs);
-
-  if (!paciente) {
-    return res.status(400).json({
-      erro: "Selecione um paciente."
-    });
+  if (!paciente) return res.status(400).json({ erro: "Selecione um paciente." });
+  if (!diagnostico) return res.status(400).json({ erro: "Informe o diagnóstico." });
+  if (!medicamento) {
+    return res.status(400).json({ erro: "Selecione um medicamento cadastrado no Almoxarifado." });
   }
-
-  if (!diagnostico) {
-    return res.status(400).json({
-      erro: "Informe o diagnóstico."
-    });
-  }
-
-  if (!medicacao) {
-    return res.status(400).json({
-      erro: "Selecione uma medicação."
-    });
+  if (!Number.isInteger(quantidade) || quantidade <= 0) {
+    return res.status(400).json({ erro: "Informe uma quantidade válida para a medicação." });
   }
 
   const consulta = {
@@ -296,88 +285,114 @@ app.post("/consulta", (req, res) => {
     pacienteId: triagem?.pacienteId || null,
     paciente,
     diagnostico,
-    medicacao,
+    medicamentoId: medicamento.id,
+    medicacao: medicamento.nome,
+    quantidade,
+    unidade: medicamento.unidade || "unidades",
     obs,
     status: "prescrito",
     createdAt: new Date().toISOString()
   };
 
   db.consultas.push(consulta);
+  if (triagem) triagem.status = "atendido";
 
-  // Remove o paciente da fila médica
-  if (triagem) {
-    triagem.status = "atendido";
-  }
-
-  // Encaminha o paciente para medicações
   if (triagem?.pacienteId) {
-    const p = db.pacientes.find(
-      item => item.id === triagem.pacienteId
-    );
-
-    if (p) {
-      p.status = "medicacao";
-    }
+    const p = db.pacientes.find(item => item.id === triagem.pacienteId);
+    if (p) p.status = "medicacao";
   }
 
   writeDB(db);
-
-  function text(value) {
-    return typeof value === "string" ? value.trim() : "";
-  }
-
   res.status(201).json(consulta);
 });
 
-// MEDICAÇÕES
-
+// PRESCRIÇÕES PENDENTES COM SITUAÇÃO DO ESTOQUE
 app.get("/medicacoes", (req, res) => {
   const db = readDB();
+  const medicacoes = db.consultas
+    .filter(c => c.medicacao && c.status !== "finalizado")
+    .map(c => {
+      const medicamento = db.estoque.find(item =>
+        item.id === Number(c.medicamentoId)
+      ) || db.estoque.find(item =>
+        String(item.nome || "").trim().toLowerCase() ===
+        String(c.medicacao || "").trim().toLowerCase()
+      );
+      const quantidade = Number(c.quantidade) > 0 ? Number(c.quantidade) : 1;
 
-  const medicacoes = db.consultas.filter(c =>
-    c.medicacao && c.status !== "finalizado"
-  );
-
+      return {
+        ...c,
+        medicamentoId: medicamento?.id || c.medicamentoId || null,
+        medicamentoVinculado: Boolean(medicamento),
+        estoqueQuantidade: medicamento ? Number(medicamento.quantidade) || 0 : null,
+        estoqueUnidade: medicamento?.unidade || c.unidade || "unidades",
+        estoqueDisponivel: Boolean(medicamento) &&
+          Number(medicamento.quantidade) >= quantidade,
+        quantidade
+      };
+    });
   res.json(medicacoes);
 });
 
-
+// FINALIZAÇÃO: BAIXA AUTOMÁTICA E HISTÓRICO DE SAÍDA
 app.patch("/medicacoes/:id/finalizar", (req, res) => {
   const db = readDB();
+  const consulta = db.consultas.find(c => c.id === Number(req.params.id));
 
-  const id = Number(req.params.id);
-
-  const consulta = db.consultas.find(c => c.id === id);
-
-  if (!consulta) {
-    return res.status(404).json({
-      erro: "Consulta não encontrada."
-    });
-  }
-
+  if (!consulta) return res.status(404).json({ erro: "Prescrição não encontrada." });
   if (consulta.status === "finalizado") {
-    return res.status(400).json({
-      erro: "Esta medicação já foi finalizada."
+    return res.status(400).json({ erro: "Esta medicação já foi finalizada." });
+  }
+
+  let medicamento = db.estoque.find(item => item.id === Number(consulta.medicamentoId));
+  if (!medicamento) {
+    medicamento = db.estoque.find(item =>
+      String(item.nome || "").trim().toLowerCase() ===
+      String(consulta.medicacao || "").trim().toLowerCase()
+    );
+  }
+
+  if (!medicamento) {
+    return res.status(409).json({
+      erro: "Esta prescrição não está vinculada a um medicamento do Almoxarifado. É necessária uma nova prescrição."
     });
   }
 
-  consulta.status = "finalizado";
-
-  const paciente = db.pacientes.find(
-    p => p.id === consulta.pacienteId
-  );
-
-  if (paciente) {
-    paciente.status = "finalizado";
+  const quantidade = Number(consulta.quantidade) > 0 ? Number(consulta.quantidade) : 1;
+  if (Number(medicamento.quantidade) < quantidade) {
+    return res.status(409).json({
+      erro: "Estoque insuficiente. Disponível: " + medicamento.quantidade +
+        " " + (medicamento.unidade || "unidades") + ". Necessário: " + quantidade + "."
+    });
   }
+
+  medicamento.quantidade -= quantidade;
+  consulta.medicamentoId = medicamento.id;
+  consulta.quantidade = quantidade;
+  consulta.unidade = medicamento.unidade || consulta.unidade || "unidades";
+  consulta.status = "finalizado";
+  consulta.finalizadoAt = new Date().toISOString();
+
+  registrarMovimentacao(db, {
+    tipo: "Saída por medicação",
+    nome: medicamento.nome,
+    quantidade,
+    unidade: medicamento.unidade,
+    responsavel: req.body.responsavel || "Setor de Medicações",
+    observacao: "Paciente: " + (consulta.paciente || "Não identificado") +
+      " | Prescrição #" + consulta.id
+  });
+
+  const paciente = db.pacientes.find(p => p.id === consulta.pacienteId);
+  if (paciente) paciente.status = "finalizado";
 
   writeDB(db);
-
   res.json({
-    mensagem: "Medicação finalizada com sucesso."
+    mensagem: "Medicação finalizada e estoque atualizado.",
+    estoqueRestante: medicamento.quantidade,
+    medicamento: medicamento.nome
   });
 });
-
 
 // LISTAR USUÁRIOS
 app.get("/usuarios", (req, res) => {
