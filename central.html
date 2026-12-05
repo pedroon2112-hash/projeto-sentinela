@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentinela - Central Administrativa</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        :root {
+            --central-primary: #176b87;
+            --central-primary-dark: #10566d;
+            --central-bg: #edf5f8;
+            --central-text: #203642;
+            --central-muted: #6c8290;
+            --central-border: #d8e6ec;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow: hidden;
+            color: var(--central-text);
+            background: var(--central-bg);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+        .central-layout {
+            display: grid;
+            grid-template-columns: 255px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+        .central-sidebar {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 24px 16px 18px;
+            color: #fff;
+            background: linear-gradient(180deg, #123f52 0%, #176b87 100%);
+            box-shadow: 5px 0 22px rgba(25,75,95,.10);
+            z-index: 2;
+        }
+        .central-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 8px 24px;
+            border-bottom: 1px solid rgba(255,255,255,.17);
+        }
+        .central-brand-icon {
+            display: grid;
+            place-items: center;
+            width: 43px;
+            height: 43px;
+            border-radius: 12px;
+            background: rgba(255,255,255,.15);
+            font-size: 23px;
+        }
+        .central-brand strong { display:block; font-size: 17px; letter-spacing: .04em; }
+        .central-brand span { display:block; margin-top: 3px; color: #c5e0e9; font-size: 11px; }
+        .central-section-label {
+            margin: 25px 10px 10px;
+            color: #b9d8e2;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+        .central-nav { display:flex; flex-direction:column; gap:6px; }
+        .central-nav button {
+            display:flex;
+            align-items:center;
+            gap:12px;
+            width:100%;
+            min-height:45px;
+            padding:10px 12px;
+            border:1px solid transparent;
+            border-radius:11px;
+            color:#eaf5f8;
+            background:transparent;
+            box-shadow:none;
+            text-align:left;
+            font:inherit;
+            font-size:13px;
+            font-weight:600;
+            cursor:pointer;
+            transition:background .18s, border-color .18s;
+        }
+        .central-nav button:hover {
+            transform:none;
+            background:rgba(255,255,255,.10);
+            box-shadow:none;
+        }
+        .central-nav button.active {
+            color:#123f52;
+            background:#fff;
+            border-color:#d8eaf0;
+            box-shadow:0 5px 14px rgba(0,0,0,.08);
+        }
+        .central-nav .nav-icon {
+            display:grid;
+            place-items:center;
+            width:25px;
+            font-size:17px;
+        }
+        .central-sidebar-footer {
+            margin-top:auto;
+            padding:18px 8px 0;
+            border-top:1px solid rgba(255,255,255,.17);
+        }
+        .central-role {
+            margin-bottom:14px;
+            color:#d5e9ef;
+            font-size:11px;
+        }
+        .central-logout {
+            display:flex;
+            align-items:center;
+            gap:10px;
+            width:100%;
+            padding:10px 12px;
+            border:1px solid rgba(255,255,255,.18);
+            border-radius:10px;
+            color:#fff;
+            background:rgba(255,255,255,.08);
+            text-decoration:none;
+            font-size:13px;
+            font-weight:600;
+        }
+        .central-logout:hover { background:rgba(255,255,255,.15); }
+        .central-main {
+            display:flex;
+            flex-direction:column;
+            min-width:0;
+            min-height:100vh;
+            overflow:hidden;
+        }
+        .central-topbar {
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:16px;
+            min-height:76px;
+            padding:16px 28px;
+            background:#fff;
+            border-bottom:1px solid var(--central-border);
+            box-shadow:0 4px 16px rgba(25,75,95,.045);
+        }
+        .central-breadcrumb { color:var(--central-muted); font-size:12px; }
+        .central-top-title { margin-top:3px; color:#123f52; font-size:17px; font-weight:750; }
+        .central-status {
+            display:flex;
+            align-items:center;
+            gap:8px;
+            padding:8px 12px;
+            border:1px solid #d8e9e5;
+            border-radius:30px;
+            color:#21865b;
+            background:#f0faf5;
+            font-size:11px;
+            font-weight:700;
+            white-space:nowrap;
+        }
+        .central-status-dot { width:7px; height:7px; border-radius:50%; background:#21865b; }
+        .central-content {
+            flex:1;
+            min-height:0;
+            padding:20px;
+            overflow:auto;
+        }
+        .central-overview { width:min(100%,1500px); margin:0 auto; }
+        .central-welcome {
+            display:flex;
+            align-items:flex-end;
+            justify-content:space-between;
+            gap:20px;
+            margin-bottom:22px;
+        }
+        .central-welcome h1 { margin:0 0 6px; color:#123f52; font-size:clamp(23px,3vw,30px); }
+        .central-welcome p { margin:0; color:var(--central-muted); font-size:13px; }
+        .central-welcome-mark {
+            display:grid;
+            place-items:center;
+            width:54px;
+            height:54px;
+            border-radius:16px;
+            color:#176b87;
+            background:#e0f0f5;
+            font-size:26px;
+        }
+        .central-stats {
+            display:grid;
+            grid-template-columns:repeat(3,minmax(0,1fr));
+            gap:15px;
+            margin-bottom:25px;
+        }
+        .central-stat {
+            padding:17px 19px;
+            border:1px solid var(--central-border);
+            border-radius:15px;
+            background:#fff;
+            box-shadow:0 6px 18px rgba(25,75,95,.045);
+        }
+        .central-stat-label { color:var(--central-muted); font-size:11px; font-weight:650; }
+        .central-stat-value { margin-top:6px; color:#123f52; font-size:25px; font-weight:800; }
+        .central-modules-title { margin:0 0 13px; color:#123f52; font-size:16px; }
+        .central-modules {
+            display:grid;
+            grid-template-columns:repeat(3,minmax(0,1fr));
+            gap:15px;
+        }
+        .central-module {
+            display:flex;
+            flex-direction:column;
+            align-items:flex-start;
+            min-height:145px;
+            padding:19px;
+            border:1px solid var(--central-border);
+            border-radius:15px;
+            color:var(--central-text);
+            background:#fff;
+            box-shadow:0 6px 18px rgba(25,75,95,.045);
+            text-align:left;
+            cursor:pointer;
+            transition:transform .18s, border-color .18s, box-shadow .18s;
+        }
+        .central-module:hover {
+            transform:translateY(-3px);
+            border-color:#9fc8d5;
+            box-shadow:0 10px 22px rgba(25,75,95,.09);
+        }
+        .central-module-icon {
+            display:grid;
+            place-items:center;
+            width:39px;
+            height:39px;
+            margin-bottom:14px;
+            border-radius:11px;
+            color:#176b87;
+            background:#e4f3f7;
+            font-size:19px;
+        }
+        .central-module strong { color:#123f52; font-size:14px; }
+        .central-module span:last-child { margin-top:5px; color:var(--central-muted); font-size:11px; }
+        .central-frame-wrap {
+            display:none;
+            width:100%;
+            height:100%;
+            min-height:0;
+            overflow:auto;
+            border:1px solid var(--central-border);
+            border-radius:14px;
+            background:#fff;
+            box-shadow:0 5px 18px rgba(25,75,95,.045);
+        }
+        .central-frame {
+            display:block;
+            width:100%;
+            height:calc(100vh - 118px);
+            min-height:620px;
+            border:0;
+            background:#edf5f8;
+        }
+        .central-content.show-frame { padding:14px; overflow:hidden; }
+        .central-content.show-frame .central-overview { display:none; }
+        .central-content.show-frame .central-frame-wrap { display:block; }
+        @media(max-width:1050px) {
+            .central-modules { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        }
+        @media(max-width:700px) {
+            body { overflow:auto; }
+            .central-layout { display:flex; flex-direction:column; min-height:100vh; }
+            .central-sidebar { min-height:0; padding:13px; }
+            .central-brand { padding:0 5px 12px; }
+            .central-section-label { margin:14px 7px 8px; }
+            .central-nav { flex-direction:row; overflow-x:auto; padding-bottom:4px; }
+            .central-nav button { flex:0 0 auto; width:auto; min-height:40px; white-space:nowrap; }
+            .central-sidebar-footer { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; padding:10px 5px 0; }
+            .central-role { margin:0; }
+            .central-logout { width:auto; }
+            .central-main { min-height:65vh; }
+            .central-topbar { min-height:62px; padding:12px 16px; }
+            .central-content { padding:14px; }
+            .central-content.show-frame { padding:8px; overflow:auto; }
+            .central-frame-wrap { min-height:65vh; }
+            .central-frame { height:75vh; min-height:620px; }
+            .central-stats { grid-template-columns:1fr; gap:9px; }
+            .central-stat { padding:13px 15px; }
+            .central-modules { grid-template-columns:1fr 1fr; gap:9px; }
+            .central-module { min-height:125px; padding:13px; }
+        }
+        @media(max-width:390px) {
+            .central-modules { grid-template-columns:1fr; }
+            .central-status { font-size:10px; padding:7px 9px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="central-layout">
+        <aside class="central-sidebar">
+            <div class="central-brand">
+                <div class="central-brand-icon">🏥</div>
+                <div><strong>SENTINELA</strong><span>Gestão hospitalar</span></div>
+            </div>
+
+            <div class="central-section-label">Painéis do sistema</div>
+            <nav class="central-nav" id="centralNav">
+                <button type="button" class="active" data-panel="inicio"><span class="nav-icon">▦</span>Visão geral</button>
+                <button type="button" data-panel="triagem.html"><span class="nav-icon">🩺</span>Triagem</button>
+                <button type="button" data-panel="medico.html"><span class="nav-icon">⚕️</span>Médico</button>
+                <button type="button" data-panel="atendimento.html"><span class="nav-icon">🧾</span>Atendimento</button>
+                <button type="button" data-panel="medicacoes.html"><span class="nav-icon">💊</span>Medicações</button>
+                <button type="button" data-panel="almoxarifado.html"><span class="nav-icon">📦</span>Almoxarifado</button>
+                <button type="button" data-panel="admin.html"><span class="nav-icon">⚙️</span>Usuários</button>
+            </nav>
+
+            <div class="central-sidebar-footer">
+                <div class="central-role">Acesso: Administrador Geral</div>
+                <a class="central-logout" href="index.html" id="btnSair">↪ Sair do sistema</a>
+            </div>
+        </aside>
+
+        <main class="central-main">
+            <header class="central-topbar">
+                <div>
+                    <div class="central-breadcrumb">SENTINELA / CENTRAL ADMINISTRATIVA</div>
+                    <div class="central-top-title" id="tituloPainel">Visão geral</div>
+                </div>
+                <div class="central-status"><span class="central-status-dot"></span>Administrador Geral</div>
+            </header>
+
+            <section class="central-content" id="centralContent">
+                <div class="central-overview">
+                    <div class="central-welcome">
+                        <div>
+                            <h1>Central Administrativa</h1>
+                            <p>Todos os painéis do Sentinela em um único lugar.</p>
+                        </div>
+                        <div class="central-welcome-mark">🏥</div>
+                    </div>
+
+                    <div class="central-stats">
+                        <div class="central-stat"><div class="central-stat-label">Usuários cadastrados</div><div class="central-stat-value" id="totalUsuarios">—</div></div>
+                        <div class="central-stat"><div class="central-stat-label">Pacientes registrados</div><div class="central-stat-value" id="totalPacientes">—</div></div>
+                        <div class="central-stat"><div class="central-stat-label">Itens no estoque</div><div class="central-stat-value" id="totalEstoque">—</div></div>
+                    </div>
+
+                    <h2 class="central-modules-title">Acessar painel</h2>
+                    <div class="central-modules">
+                        <button class="central-module" type="button" data-open="triagem.html"><span class="central-module-icon">🩺</span><strong>Triagem</strong><span>Fila e classificação de pacientes</span></button>
+                        <button class="central-module" type="button" data-open="medico.html"><span class="central-module-icon">⚕️</span><strong>Médico</strong><span>Consultas e prontuários</span></button>
+                        <button class="central-module" type="button" data-open="atendimento.html"><span class="central-module-icon">🧾</span><strong>Atendimento</strong><span>Cadastro e recepção</span></button>
+                        <button class="central-module" type="button" data-open="medicacoes.html"><span class="central-module-icon">💊</span><strong>Medicações</strong><span>Prescrições e administração</span></button>
+                        <button class="central-module" type="button" data-open="almoxarifado.html"><span class="central-module-icon">📦</span><strong>Almoxarifado</strong><span>Estoque e movimentações</span></button>
+                        <button class="central-module" type="button" data-open="admin.html"><span class="central-module-icon">⚙️</span><strong>Usuários</strong><span>Cadastro e administração de acessos</span></button>
+                    </div>
+                </div>
+
+                <div class="central-frame-wrap" id="frameWrap">
+                    <iframe class="central-frame" id="painelFrame" title="Painel do Sentinela"></iframe>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const usuarioLogado = JSON.parse(sessionStorage.getItem("sentinelaUsuario") || "null");
+
+        if (!usuarioLogado ||
+            usuarioLogado.tipo !== "admin_geral" ||
+            String(usuarioLogado.usuario || "").trim().toLowerCase() !== "pedro") {
+            alert("Acesso restrito ao Administrador Geral.");
+            window.location.replace("index.html");
+        }
+
+        const painelFrame = document.getElementById("painelFrame");
+        const centralContent = document.getElementById("centralContent");
+        const tituloPainel = document.getElementById("tituloPainel");
+
+        const nomesPainel = {
+            "triagem.html": "Triagem",
+            "medico.html": "Médico",
+            "atendimento.html": "Atendimento",
+            "medicacoes.html": "Medicações",
+            "almoxarifado.html": "Almoxarifado",
+            "admin.html": "Usuários"
+        };
+
+        function abrirPainel(painel) {
+            document.querySelectorAll("#centralNav button").forEach(botao => {
+                botao.classList.toggle("active", botao.dataset.panel === painel);
+            });
+
+            if (painel === "inicio") {
+                centralContent.classList.remove("show-frame");
+                painelFrame.src = "about:blank";
+                tituloPainel.textContent = "Visão geral";
+                return;
+            }
+
+            centralContent.classList.add("show-frame");
+            tituloPainel.textContent = nomesPainel[painel] || "Painel";
+            if (painelFrame.getAttribute("src") !== painel) {
+                painelFrame.src = painel;
+            }
+        }
+
+        document.getElementById("centralNav").addEventListener("click", evento => {
+            const botao = evento.target.closest("button[data-panel]");
+            if (botao) abrirPainel(botao.dataset.panel);
+        });
+
+        document.querySelectorAll("[data-open]").forEach(botao => {
+            botao.addEventListener("click", () => abrirPainel(botao.dataset.open));
+        });
+
+        painelFrame.addEventListener("load", () => {
+            try {
+                const documento = painelFrame.contentDocument;
+                if (!documento) return;
+
+                documento.addEventListener("click", evento => {
+                    const link = evento.target.closest("a");
+                    if (!link) return;
+
+                    const destino = (link.getAttribute("href") || "").trim();
+                    if (destino === "index.html" || destino === "./index.html" ||
+                        link.classList.contains("btn-voltar")) {
+                        evento.preventDefault();
+                        abrirPainel("inicio");
+                    }
+                });
+            } catch (erro) {
+                console.warn("Não foi possível integrar a navegação deste painel.", erro);
+            }
+        });
+
+        document.getElementById("btnSair").addEventListener("click", () => {
+            sessionStorage.removeItem("sentinelaUsuario");
+        });
+
+        async function carregarResumo() {
+            const rotas = [
+                ["/usuarios", "totalUsuarios"],
+                ["/pacientes", "totalPacientes"],
+                ["/estoque", "totalEstoque"]
+            ];
+
+            await Promise.all(rotas.map(async ([rota, elementoId]) => {
+                try {
+                    const resposta = await fetch(rota);
+                    if (!resposta.ok) throw new Error("Falha ao carregar");
+                    const dados = await resposta.json();
+                    document.getElementById(elementoId).textContent =
+                        Array.isArray(dados) ? dados.length : "—";
+                } catch (erro) {
+                    document.getElementById(elementoId).textContent = "—";
+                }
+            }));
+        }
+
+        carregarResumo();
+    </script>
+</body>
+</html>
