@@ -445,7 +445,8 @@ const tiposPermitidos = [
   "medico",
   "atendimento",
   "medicacoes",
-  "almoxarifado"
+  "almoxarifado",
+  "admin_geral"
 ];
 
 if (!tiposPermitidos.includes(tipo)) {
