@@ -6,11 +6,16 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Sentinela - Login</title>
     <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .sentinela-logo { display:block; width:190px; max-width:70%; height:68px; object-fit:contain; margin:0 auto 18px; }
+        @media(max-width:600px){ .sentinela-logo{width:165px;height:60px;margin-bottom:14px;} }
+    </style>
 </head>
 
 <body>
     <div class="container" style="max-width:460px">
-        <h2>🏥 Sentinela</h2>
+        <img class="sentinela-logo" src="img/Logo.png" alt="Logo Sentinela">
         <p class="muted">Acesso ao sistema hospitalar</p><input id="usuario" placeholder="Usuário"
             autocomplete="username"><input id="senha" type="password" placeholder="Senha"
             autocomplete="current-password">
