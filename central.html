@@ -48,14 +48,13 @@
         }
         .central-brand-icon {
             display: block;
-            width: 48px;
-            height: 48px;
-            flex: 0 0 48px;
+            width: 155px;
+            height: 66px;
+            flex: 0 0 155px;
             object-fit: contain;
-            border-radius: 10px;
+            border-radius: 0;
         }
-        .central-brand strong { display:block; font-size: 17px; letter-spacing: .04em; }
-        .central-brand span { display:block; margin-top: 3px; color: #c5e0e9; font-size: 11px; }
+        
         .central-section-label {
             margin: 25px 10px 10px;
             color: #b9d8e2;
@@ -269,7 +268,7 @@
             body { overflow:auto; }
             .central-layout { display:flex; flex-direction:column; min-height:100vh; }
             .central-sidebar { min-height:0; padding:13px; }
-            .central-brand { padding:0 5px 12px; }
+            .central-brand { padding:0 5px 12px; } .central-brand-icon{width:145px;height:58px;flex-basis:145px;}
             .central-section-label { margin:14px 7px 8px; }
             .central-nav { flex-direction:row; overflow-x:auto; padding-bottom:4px; }
             .central-nav button { flex:0 0 auto; width:auto; min-height:40px; white-space:nowrap; }
@@ -298,7 +297,7 @@
         <aside class="central-sidebar">
             <div class="central-brand">
                 <img class="central-brand-icon" src="img/Logo.png" alt="Logo do Sentinela">
-                <div><strong>SENTINELA</strong><span>Gestão hospitalar</span></div>
+                
             </div>
 
             <div class="central-section-label">Painéis do sistema</div>
