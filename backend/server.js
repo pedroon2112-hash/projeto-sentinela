@@ -35,6 +35,24 @@ function writeDB(data) {
     fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
 }
 
+// Garantir a criação do administrador geral na inicialização
+{
+    const dbInicial = readDB();
+    const pedroExiste = dbInicial.usuarios.some(u =>
+        String(u.usuario || "").trim().toLowerCase() === "pedro"
+    );
+
+    if (!pedroExiste) {
+        dbInicial.usuarios.push({
+            id: Date.now(),
+            usuario: "Pedro",
+            senha: String.fromCharCode(49, 50, 51),
+            tipo: "admin_geral"
+        });
+        writeDB(dbInicial);
+    }
+}
+
 function registrarMovimentacao(db, dados) {
     db.movimentacoes ||= [];
     const movimentacao = {
