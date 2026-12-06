@@ -47,13 +47,12 @@
             border-bottom: 1px solid rgba(255,255,255,.17);
         }
         .central-brand-icon {
-            display: grid;
-            place-items: center;
-            width: 43px;
-            height: 43px;
-            border-radius: 12px;
-            background: rgba(255,255,255,.15);
-            font-size: 23px;
+            display: block;
+            width: 48px;
+            height: 48px;
+            flex: 0 0 48px;
+            object-fit: contain;
+            border-radius: 10px;
         }
         .central-brand strong { display:block; font-size: 17px; letter-spacing: .04em; }
         .central-brand span { display:block; margin-top: 3px; color: #c5e0e9; font-size: 11px; }
@@ -298,7 +297,7 @@
     <div class="central-layout">
         <aside class="central-sidebar">
             <div class="central-brand">
-                <div class="central-brand-icon">🏥</div>
+                <img class="central-brand-icon" src="img/Logo.png" alt="Logo do Sentinela">
                 <div><strong>SENTINELA</strong><span>Gestão hospitalar</span></div>
             </div>
 
