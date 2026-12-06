@@ -62,15 +62,10 @@
         }
 
         .logo-icon {
-            width: 48px;
-            height: 48px;
+            width: 190px;
+            height: 64px;
             flex: 0 0 48px;
-            background: var(--primary-light);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 25px;
+            object-fit: contain;
         }
 
         .nav-brand h1 {
@@ -764,14 +759,14 @@
       .hist-icon{background:#e4f3f7}
       .modal-title{border-bottom-color:#d8e6ec}
       .alerta-estoque{border-radius:13px}
-      @media(max-width:600px){.navbar{align-items:stretch}.nav-user{flex-wrap:wrap}.nav-user>*{flex:1;text-align:center}}
+      @media(max-width:600px){.navbar{align-items:stretch}.nav-user{flex-wrap:wrap}.nav-user>*{flex:1;text-align:center}.logo-icon{width:150px;height:54px}}
     </style>
 </head>
 
 <body>
     <header class="navbar">
         <div class="nav-brand">
-            <div class="logo-icon">📦</div>
+            <img class="logo-icon" src="img/Logo.png" alt="Logo Sentinela">
             <div>
                 <h1>Hospital Pediatrico - Almoxarifado</h1>
                 <span>Gestão de Estoque</span>
